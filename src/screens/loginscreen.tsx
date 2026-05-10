@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import {
+    KeyboardAvoidingView,
+    Platform,
     SafeAreaView,
+    ScrollView,
     StatusBar,
     StyleSheet,
     Text,
@@ -9,75 +12,111 @@ import {
     View,
 } from 'react-native';
 
-import { router } from 'expo-router'; 
+import { router } from 'expo-router';
 const LoginScreen = () => {
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  const isFormValid = () => {
+    return (
+      username.trim() !== '' &&
+      email.trim() !== '' &&
+      password.trim() !== ''
+    );
+  };
+
   const handleLogin = () => {
-    console.log('Login pressed');
+    if (isFormValid()) {
+      router.replace({
+        pathname: '/screens/homescreen',
+        params: { userName: username },
+      });
+    }
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardContainer}
+      >
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {/* HEADER */}
+          <View style={styles.header}>
+            <Text style={styles.bankName}>NovaBank</Text>
+            <Text style={styles.subtitle}>
+              Secure Mobile Banking
+            </Text>
+          </View>
 
-      {/* HEADER */}
-      <View style={styles.header}>
-        <Text style={styles.bankName}>NovaBank</Text>
-        <Text style={styles.subtitle}>
-          Secure Mobile Banking
-        </Text>
-      </View>
+          {/* CARD */}
+          <View style={styles.card}>
 
-      {/* CARD */}
-      <View style={styles.card}>
+            <Text style={styles.title}>Welcome Back</Text>
 
-        <Text style={styles.title}>Welcome Back</Text>
+            {/* USERNAME */}
+            <Text style={styles.label}>Username</Text>
 
-        {/* EMAIL */}
-        <Text style={styles.label}>Email</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your username"
+              placeholderTextColor="#C9BEFF"
+              autoCapitalize="none"
+              value={username}
+              onChangeText={setUsername}
+            />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Enter your email"
-          placeholderTextColor="#94A3B8"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
+            {/* EMAIL */}
+            <Text style={styles.label}>Email</Text>
 
-        {/* PASSWORD */}
-        <Text style={styles.label}>Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your email"
+              placeholderTextColor="#C9BEFF"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+            />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Enter your password"
-          placeholderTextColor="#94A3B8"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
+            {/* PASSWORD */}
+            <Text style={styles.label}>Password</Text>
 
-        {/* LOGIN BUTTON */}
-        <TouchableOpacity
-          style={styles.loginButton}
-          onPress={handleLogin}
-        >
-          <Text style={styles.loginButtonText}>
-            Login
-          </Text>
-        </TouchableOpacity>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your password"
+              placeholderTextColor="#C9BEFF"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
 
-        {/* REGISTER */}
-        <TouchableOpacity onPress={() => router.push('../registerscreen')}>
-          <Text style={styles.registerText}>
-            I don't have an account
-          </Text>
-        </TouchableOpacity>
+            {/* LOGIN BUTTON */}
+            <TouchableOpacity
+              style={[
+                styles.loginButton,
+                !isFormValid() && styles.loginButtonDisabled
+              ]}
+              onPress={handleLogin}
+              disabled={!isFormValid()}
+            >
+              <Text style={styles.loginButtonText}>
+                Login
+              </Text>
+            </TouchableOpacity>
 
-      </View>
+            {/* REGISTER */}
+            <TouchableOpacity onPress={() => router.push('/screens/registerscreen')}>
+              <Text style={styles.registerText}>
+                I don't have an account
+              </Text>
+            </TouchableOpacity>
+
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -88,7 +127,11 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#6367FF',
+  },
+
+  keyboardContainer: {
+    flex: 1,
   },
 
   header: {
@@ -105,14 +148,14 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    color: '#CBD5E1',
+    color: '#C9BEFF',
     marginTop: 10,
     fontSize: 16,
   },
 
   card: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFFDB',
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,
     padding: 30,
@@ -133,7 +176,7 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F0EDFF',
     borderRadius: 14,
     paddingVertical: 16,
     paddingHorizontal: 18,
@@ -141,11 +184,11 @@ const styles = StyleSheet.create({
     marginBottom: 22,
     color: '#0F172A',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#C9BEFF',
   },
 
   loginButton: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#6367FF',
     paddingVertical: 18,
     borderRadius: 14,
     alignItems: 'center',
@@ -166,10 +209,15 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
+  loginButtonDisabled: {
+    backgroundColor: '#8494FF',
+    opacity: 0.6,
+  },
+
   registerText: {
     textAlign: 'center',
     marginTop: 28,
-    color: '#2563EB',
+    color: '#C9BEFF',
     fontSize: 15,
     fontWeight: '600',
   },

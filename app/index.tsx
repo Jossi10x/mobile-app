@@ -1,8 +1,8 @@
 import React from 'react';
-import LoginScreen from '../src/screens/loginscreen';
-import RegisterScreen from '../src/screens/registerscreen';
+import SplashScreen from '../src/screens/splashscreen';
 
 export default function Index() {
-  return <LoginScreen />;
+  return <SplashScreen />;
 }
+
 
